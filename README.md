@@ -66,19 +66,7 @@ sentiment-analysis-dashboard/
    npm install
    ```
 
-2. Create `.env.local` from `.env.example` and add your Gemini API key:
-
-   ```bash
-   cp .env.example .env.local
-   ```
-
-   ```env
-   GEMINI_API_KEY=your_actual_gemini_api_key
-   GEMINI_MODEL=gemini-3.1-flash-lite
-   GEMINI_TIMEOUT_MS=45000
-   RATE_LIMIT_MAX_REQUESTS=20
-   RATE_LIMIT_WINDOW_MS=60000
-   ```
+- `GEMINI_API_KEY` (optional for local CLI evaluation only — web users enter their own key in the dashboard UI, sent per-request via `x-gemini-api-key` and never stored in `localStorage` or on the server).
 
 3. Start the dev server:
 
@@ -184,7 +172,7 @@ npm run build      # Production build
 
 1. Push this repo to GitHub (`.env.local` is gitignored).
 2. In Render, choose **New + -> Blueprint** and select the repo.
-3. Add `GEMINI_API_KEY` when prompted (defaults to `npm ci && npm run build` and `npm start`).
+3. Deploy (no server `GEMINI_API_KEY` needed; each user enters their own key in the UI).
 
 ### Vercel
 

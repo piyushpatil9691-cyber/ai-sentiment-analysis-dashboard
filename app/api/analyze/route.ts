@@ -150,11 +150,22 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const userApiKey = request.headers.get("x-gemini-api-key")?.trim() ?? "";
+  if (!userApiKey) {
+    return jsonError(
+      401,
+      "MISSING_API_KEY",
+      "Please enter your Gemini API key to analyze reviews.",
+      false,
+      rateHeaders
+    );
+  }
+
   try {
     const { reviews } = validatedInput.data;
     const { response, model, durationMs } = await analyzeReviewsWithGemini(
       reviews,
-      { includeInsights: true }
+      { includeInsights: true, apiKey: userApiKey }
     );
 
     const mergedResults = mergeClassificationResults(reviews, response);

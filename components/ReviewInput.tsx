@@ -1,7 +1,7 @@
 "use client";
 
-import { useId } from "react";
-import { FlaskConical, Loader2, Sparkles, Trash2 } from "lucide-react";
+import { useId, useState } from "react";
+import { Eye, EyeOff, FlaskConical, KeyRound, Loader2, Sparkles, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -10,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { SAMPLE_REVIEW_PRESETS } from "@/lib/sentiment";
 import {
@@ -18,6 +19,8 @@ import {
 } from "@/lib/validation";
 
 interface ReviewInputProps {
+  apiKey: string;
+  onApiKeyChange: (value: string) => void;
   rawInput: string;
   onRawInputChange: (value: string) => void;
   onAnalyze: () => void;
@@ -29,6 +32,8 @@ interface ReviewInputProps {
 }
 
 export function ReviewInput({
+  apiKey,
+  onApiKeyChange,
   rawInput,
   onRawInputChange,
   onAnalyze,
@@ -38,6 +43,8 @@ export function ReviewInput({
   validationError,
   activeSampleLabel,
 }: ReviewInputProps) {
+  const [showKey, setShowKey] = useState(false);
+  const apiKeyId = useId();
   const textareaId = useId();
   const helperId = useId();
   const errorId = useId();
@@ -107,6 +114,55 @@ export function ReviewInput({
           className="space-y-4"
           noValidate
         >
+          <div className="space-y-1.5 rounded-lg border border-border bg-background/50 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label
+                htmlFor={apiKeyId}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground"
+              >
+                <KeyRound className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+                Your Gemini API Key
+              </label>
+              <a
+                href="https://aistudio.google.com/apikey"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[11px] text-sky-400 hover:underline"
+              >
+                Get an API key
+              </a>
+            </div>
+            <div className="relative flex items-center gap-2">
+              <Input
+                id={apiKeyId}
+                name="geminiApiKey"
+                type={showKey ? "text" : "password"}
+                value={apiKey}
+                onChange={(e) => onApiKeyChange(e.target.value)}
+                disabled={isLoading}
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="AIzaSy..."
+                className="h-8 bg-background pr-9 font-mono text-xs"
+              />
+              <button
+                type="button"
+                onClick={() => setShowKey((prev) => !prev)}
+                aria-label={showKey ? "Hide API key" : "Show API key"}
+                className="absolute right-2 rounded p-1 text-muted-foreground hover:text-foreground"
+              >
+                {showKey ? (
+                  <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+              Kept in memory for this tab only and sent via header to run your request. Never saved to disk or browser storage.
+            </p>
+          </div>
+
           <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label

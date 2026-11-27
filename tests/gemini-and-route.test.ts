@@ -152,14 +152,29 @@ describe("POST /api/analyze route handler", () => {
     expect(json.error.code).toBe("VALIDATION_ERROR");
   });
 
+  it("rejects requests without x-gemini-api-key header with 401", async () => {
+    const { POST } = await import("@/app/api/analyze/route");
+    const req = new NextRequest("http://localhost:3000/api/analyze", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-forwarded-for": "10.0.0.5" },
+      body: JSON.stringify({
+        reviews: [{ review_id: "R001", text: "Great build quality!" }],
+      }),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(401);
+    const json = await res.json();
+    expect(json.error.code).toBe("MISSING_API_KEY");
+  });
+
   it("returns safe error without leaking API key when Gemini fails", async () => {
-    process.env.GEMINI_API_KEY = "AIzaSyFakeSecretTestKey123456";
     const geminiModule = await import("@/lib/gemini");
     vi.spyOn(geminiModule, "analyzeReviewsWithGemini").mockRejectedValue(
       new GeminiServiceError(
         "INVALID_API_KEY",
         502,
-        "AI provider authentication failed. Please verify the server GEMINI_API_KEY.",
+        "AI provider authentication failed. Please verify your Gemini API key.",
         false
       )
     );
@@ -167,7 +182,11 @@ describe("POST /api/analyze route handler", () => {
     const { POST } = await import("@/app/api/analyze/route");
     const req = new NextRequest("http://localhost:3000/api/analyze", {
       method: "POST",
-      headers: { "content-type": "application/json", "x-forwarded-for": "10.0.0.3" },
+      headers: {
+        "content-type": "application/json",
+        "x-forwarded-for": "10.0.0.3",
+        "x-gemini-api-key": "AIzaSyFakeSecretTestKey123456",
+      },
       body: JSON.stringify({
         reviews: [{ review_id: "R001", text: "Great build quality!" }],
       }),
@@ -215,7 +234,11 @@ describe("POST /api/analyze route handler", () => {
     const { POST } = await import("@/app/api/analyze/route");
     const req = new NextRequest("http://localhost:3000/api/analyze", {
       method: "POST",
-      headers: { "content-type": "application/json", "x-forwarded-for": "10.0.0.4" },
+      headers: {
+        "content-type": "application/json",
+        "x-forwarded-for": "10.0.0.4",
+        "x-gemini-api-key": "AIzaSyFakeSecretTestKey123456",
+      },
       body: JSON.stringify({
         reviews: [
           { review_id: "R001", text: "Great build quality!" },

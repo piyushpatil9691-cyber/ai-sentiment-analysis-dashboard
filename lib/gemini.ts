@@ -37,6 +37,7 @@ export class GeminiServiceError extends Error {
 }
 
 export interface GeminiExecutionOptions {
+  apiKey?: string;
   model?: string;
   timeoutMs?: number;
   includeInsights?: boolean;
@@ -67,8 +68,8 @@ export function getConfiguredGeminiModel(override?: string): string {
   return candidate.length > 0 ? candidate : DEFAULT_MODEL;
 }
 
-function getValidatedApiKey(): string {
-  const raw = process.env.GEMINI_API_KEY?.trim() ?? "";
+function getValidatedApiKey(overrideKey?: string): string {
+  const raw = (overrideKey !== undefined ? overrideKey : process.env.GEMINI_API_KEY ?? "").trim();
   if (
     !raw ||
     raw === "your_gemini_api_key_here" ||
@@ -76,16 +77,18 @@ function getValidatedApiKey(): string {
   ) {
     throw new GeminiServiceError(
       "MISSING_API_KEY",
-      503,
-      "AI service is not configured on the server. Set GEMINI_API_KEY in the server environment.",
+      overrideKey !== undefined ? 401 : 503,
+      overrideKey !== undefined
+        ? "Gemini API key is required. Enter your Gemini API key in the dashboard."
+        : "AI service is not configured. Set GEMINI_API_KEY in your environment.",
       false
     );
   }
   return raw;
 }
 
-function createDefaultGeminiClient(): GeminiTextClient {
-  const apiKey = getValidatedApiKey();
+function createDefaultGeminiClient(overrideKey?: string): GeminiTextClient {
+  const apiKey = getValidatedApiKey(overrideKey);
   const ai = new GoogleGenAI({ apiKey });
 
   return {
@@ -274,7 +277,7 @@ export async function analyzeReviewsWithGemini(
   model: string;
   durationMs: number;
 }> {
-  const client = injectedClient ?? createDefaultGeminiClient();
+  const client = injectedClient ?? createDefaultGeminiClient(options.apiKey);
   const model = getConfiguredGeminiModel(options.model);
   const timeoutMs = readTimeoutMs(options.timeoutMs);
   const includeInsights = options.includeInsights ?? true;

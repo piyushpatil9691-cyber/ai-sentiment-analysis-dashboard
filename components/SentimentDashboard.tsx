@@ -52,6 +52,7 @@ export function SentimentDashboard() {
     useState<DashboardSection>("overview");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const [apiKey, setApiKey] = useState("");
   const [rawInput, setRawInput] = useState("");
   const [activeSampleLabel, setActiveSampleLabel] = useState<string | null>(
     null
@@ -123,6 +124,12 @@ export function SentimentDashboard() {
   async function handleAnalyze() {
     setApiError(null);
 
+    const trimmedKey = apiKey.trim();
+    if (!trimmedKey) {
+      setValidationError("Please enter your Gemini API key before analyzing.");
+      return;
+    }
+
     const parsed = parseMultilineReviews(rawInput);
     if (parsed.error || parsed.reviews.length === 0) {
       setValidationError(
@@ -141,6 +148,7 @@ export function SentimentDashboard() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "x-gemini-api-key": trimmedKey,
         },
         body: JSON.stringify({ reviews: parsed.reviews }),
       });
@@ -346,6 +354,12 @@ export function SentimentDashboard() {
                   </div>
 
                   <ReviewInput
+                    apiKey={apiKey}
+                    onApiKeyChange={(val) => {
+                      setApiKey(val);
+                      if (validationError) setValidationError(null);
+                      if (apiError) setApiError(null);
+                    }}
                     rawInput={rawInput}
                     onRawInputChange={handleRawInputChange}
                     onAnalyze={handleAnalyze}
@@ -399,6 +413,12 @@ export function SentimentDashboard() {
               {activeSection === "analyze" ? (
                 <div className="space-y-6">
                   <ReviewInput
+                    apiKey={apiKey}
+                    onApiKeyChange={(val) => {
+                      setApiKey(val);
+                      if (validationError) setValidationError(null);
+                      if (apiError) setApiError(null);
+                    }}
                     rawInput={rawInput}
                     onRawInputChange={handleRawInputChange}
                     onAnalyze={handleAnalyze}
